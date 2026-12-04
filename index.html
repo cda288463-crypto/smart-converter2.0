@@ -1,8 +1,10 @@
  <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smart Converter Pro</title>
+<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
 body{background:linear-gradient(135deg,#090d16,#171c36);color:#fff;min-height:100vh;padding:15px}
@@ -28,15 +30,37 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
 .item{background:#0f172a;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .txt{word-break:break-all;font-size:13.5px}
 .txt b{color:#38bdf8;display:block;font-size:11.5px}
-.cp{background:#1e293b;border:1px solid #334155;color:#fff;padding:5px 9px;border-radius:7px;font-size:12px;cursor:pointer}
+.cp{background:#1e293b;border:1px solid #334155;color:#fff;padding:5px 9px;border-radius:7px;font-size:12px;cursor:pointer;white-space:nowrap}
 .ft{margin-top:16px;background:rgba(255,255,255,.05);padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,.1);text-align:center}
 .links{display:flex;gap:8px;margin-bottom:10px}
 .links a{flex:1;padding:10px;border-radius:9px;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
 .cr{font-size:12.5px;color:#94a3b8;border-top:1px solid rgba(255,255,255,.1);padding-top:9px;line-height:1.7}
 .cr a{color:#38bdf8;text-decoration:none;font-weight:700}
+
+/* Lock Overlay CSS */
+#lockScreen{position:fixed;inset:0;background:rgba(6,10,19,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px}
+.lock-box{width:100%;max-width:390px;background:#0b1324;border:1.5px solid #0284c7;border-radius:18px;padding:24px 18px;text-align:center;box-shadow:0 0 30px rgba(2,132,199,.35)}
+.lock-box h2{font-size:19px;color:#fff;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:6px}
+.lock-box p{font-size:13.5px;color:#cbd5e1;line-height:1.6;margin-bottom:20px}
+.l-btn{display:block;width:100%;padding:13px;border-radius:11px;font-size:15px;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:.2s}
+.l-join{background:#0284c7;color:#fff;margin-bottom:12px;box-shadow:0 4px 14px rgba(2,132,199,.4)}
+.l-verify{background:#10b981;color:#fff;box-shadow:0 4px 14px rgba(16,185,129,.35)}
+.l-btn:active{transform:scale(.97)}
+#lockMsg{margin-top:12px;font-size:13px;color:#f87171;display:none;line-height:1.5}
 </style>
 </head>
 <body>
+
+<div id="lockScreen">
+  <div class="lock-box">
+    <h2>🔒 অ্যাক্সেস লক করা আছে</h2>
+    <p>অ্যাপটি ব্যবহার করতে হলে প্রথমে আমাদের অফিশিয়াল Telegram Channel-এ জয়েন করুন। জয়েন না করলে অ্যাপটি কাজ করবে না।</p>
+    <button type="button" class="l-btn l-join" onclick="openTgChannel()">📢 ১. চ্যানেলে জয়েন করুন</button>
+    <button type="button" class="l-btn l-verify" onclick="checkRealMembership()">✅ ২. জয়েন করেছি (Verify)</button>
+    <div id="lockMsg"></div>
+  </div>
+</div>
+
 <div class="box">
   <div class="top">
     <h3>⚡ স্মার্ট কনভার্টার</h3>
@@ -49,21 +73,38 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
   </div>
 
   <div class="card active">
-    <label>সংখ্যা লিখুন (যেমন: 101.11 বা 25.5):</label>
+    <label>ইনপুট সংখ্যা (ভগ্নাংশ সহ, যেমন: 101.11 বা 25.5):</label>
     <input type="text" id="cIn" placeholder="সংখ্যা লিখুন...">
     <label>কোন পদ্ধতিতে আছে?</label>
-    <select id="cBase"><option value="2">Binary (2)</option><option value="10" selected>Decimal (10)</option><option value="8">Octal (8)</option><option value="16">Hex (16)</option></select>
+    <select id="cBase">
+      <option value="2">Binary (2)</option>
+      <option value="10" selected>Decimal (10)</option>
+      <option value="8">Octal (8)</option>
+      <option value="16">Hex (16)</option>
+    </select>
     <button type="button" class="go" onclick="conv()">রূপান্তর করুন</button>
     <div class="res" id="cRes"></div>
   </div>
 
   <div class="card">
-    <label>প্রথম সংখ্যা:</label><input type="text" id="n1" placeholder="যেমন: 1010.1">
-    <label>দ্বিতীয় সংখ্যা:</label><input type="text" id="n2" placeholder="যেমন: 110.1">
+    <label>প্রথম সংখ্যা:</label>
+    <input type="text" id="n1" placeholder="যেমন: 1010.1">
+    <label>দ্বিতীয় সংখ্যা:</label>
+    <input type="text" id="n2" placeholder="যেমন: 110.1">
     <label>পদ্ধতি ও কাজ:</label>
     <div style="display:flex;gap:8px">
-      <select id="mBase"><option value="2">Binary</option><option value="10">Decimal</option><option value="8">Octal</option><option value="16">Hex</option></select>
-      <select id="mOp"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (-)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option></select>
+      <select id="mBase">
+        <option value="2">Binary</option>
+        <option value="10">Decimal</option>
+        <option value="8">Octal</option>
+        <option value="16">Hex</option>
+      </select>
+      <select id="mOp">
+        <option value="+">যোগ (+)</option>
+        <option value="-">বিয়োগ (-)</option>
+        <option value="*">গুণ (×)</option>
+        <option value="/">ভাগ (÷)</option>
+      </select>
     </div>
     <button type="button" class="go" onclick="calc()">হিসাব করুন</button>
     <div class="res" id="mRes"></div>
@@ -82,7 +123,12 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
     </div>
     <div id="box2" style="display:none">
       <label>কোডের ধরন:</label>
-      <select id="dType"><option value="bin">Binary</option><option value="hex">Hex</option><option value="asc">ASCII / Unicode</option><option value="b64">Base64</option></select>
+      <select id="dType">
+        <option value="bin">Binary</option>
+        <option value="hex">Hex</option>
+        <option value="asc">ASCII / Unicode</option>
+        <option value="b64">Base64</option>
+      </select>
       <label>কোড পেস্ট করুন:</label>
       <textarea id="dIn" rows="3" placeholder="কোড লিখুন..."></textarea>
       <button type="button" class="go" onclick="dec()">টেক্সটে রূপান্তর করুন</button>
@@ -92,27 +138,65 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
 
   <div class="ft">
     <div class="links">
-      <a href="https://t.me/GhostMrROfficial" target="_blank" style="background:#0284c7">📢 Telegram Channel</a>
+      <a href="https://t.me/GhostMrROfficial="_blank" style="background:#0284c7">📢 Telegram Channel</a>
       <a href="https://t.me/+N1GCiNVViyg1ZDc9" target="_blank" style="background:#0d9488">💬 সাহায্যের জন্য Group</a>
     </div>
     <div class="cr">
       Presented by: <b style="color:#fff">Ghost Official</b><br>
-       Developed by: <a href="https://t.me" target="_blank">Ghost R</a>
+      Developed by: <a href="https://t.me" target="_blank">Ghost R</a>
     </div>
   </div>
 </div>
 
 <script>
-function tab(n){document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===n));document.querySelectorAll('.card').forEach((e,i)=>e.classList.toggle('active',i===n))}
-function sw(m){document.getElementById('m1').classList.toggle('active',m===1);document.getElementById('m2').classList.toggle('active',m===2);document.getElementById('box1').style.display=m===1?'block':'none';document.getElementById('box2').style.display=m===2?'block':'none'}
-function cp(b,t){navigator.clipboard.writeText(t);b.innerText='✅ Copied';setTimeout(()=>b.innerText='📋 Copy',1500)}
-function item(l,v){let s=String(v).replace(/'/g,"\\'");return `<div class="item"><div class="txt"><b>${l}</b>${v}</div><button type="button" class="cp" onclick="cp(this,'${s}')">📋 Copy</button></div>`}
-function pFrac(s,b){s=s.trim().toUpperCase();let r={2:/^-?[01]+(\.[01]+)?$/,8:/^-?[0-7]+(\.[0-7]+)?$/,10:/^-?[0-9]+(\.[0-9]+)?$/,16:/^-?[0-9A-F]+(\.[0-9A-F]+)?$/};if(!s||!r[b].test(s))return NaN;let neg=s.startsWith('-');if(neg)s=s.slice(1);let p=s.split('.'),iv=parseInt(p[0]||'0',b),fv=0;if(p[1])for(let i=0;i<p[1].length;i++)fv+=parseInt(p[1][i],b)/Math.pow(b,i+1);return(neg?-1:1)*(iv+fv)}
-function fFrac(n,b){if(isNaN(n))return"ভুল ইনপুট!";let neg=n<0?"-":"";n=Math.abs(n);let ip=Math.floor(n).toString(b).toUpperCase(),f=n-Math.floor(n);if(f===0)return neg+ip;let fp="";for(let i=0;i<8&&f>0;i++){f*=b;let d=Math.floor(f);fp+=d.toString(b).toUpperCase();f-=d}return neg+ip+"."+fp}
-function conv(){let b=+cBase.value,d=pFrac(cIn.value,b);cRes.innerHTML=isNaN(d)?`<div class="item" style="color:#f87171">❌ সঠিক সংখ্যা লিখুন!</div>`:item("Binary",fFrac(d,2))+item("Decimal",fFrac(d,10))+item("Octal",fFrac(d,8))+item("Hex",fFrac(d,16))}
-function calc(){let b=+mBase.value,a=pFrac(n1.value,b),c=pFrac(n2.value,b),o=mOp.value;if(isNaN(a)||isNaN(c)){mRes.innerHTML=`<div class="item" style="color:#f87171">❌ সঠিক সংখ্যা লিখুন!</div>`;return}if(o==='/'&&c===0){mRes.innerHTML=`<div class="item" style="color:#f87171">❌ 0 দিয়ে ভাগ অসম্ভব!</div>`;return}let r=o==='+'?a+c:o==='-'?a-c:o==='*'?a*c:a/c;mRes.innerHTML=item("ফলাফল",fFrac(r,b))+item("Decimal মান",fFrac(r,10))}
-function enc(){let t=tIn.value;if(!t)return;let by=new TextEncoder().encode(t);tRes.innerHTML=item("Binary",Array.from(by).map(x=>x.toString(2).padStart(8,'0')).join(' '))+item("Hex",Array.from(by).map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' '))+item("ASCII/Unicode",Array.from(t).map(x=>x.charCodeAt(0)).join(' '))+item("Base64",btoa(unescape(encodeURIComponent(t))))}
-function dec(){let tp=dType.value,w=dIn.value.trim();if(!w)return;try{let o="";if(tp==='bin'){let c=w.replace(/\s+/g,'');if(!/^[01]+$/.test(c)||c.length%8)throw 1;o=new TextDecoder().decode(new Uint8Array(c.match(/.{1,8}/g).map(x=>parseInt(x,2))))}else if(tp==='hex'){let c=w.replace(/\s+/g,'');if(!/^[0-9a-fA-F]+$/.test(c)||c.length%2)throw 1;o=new TextDecoder().decode(new Uint8Array(c.match(/.{1,2}/g).map(x=>parseInt(x,16))))}else if(tp==='asc'){o=w.split(/[\s,]+/).filter(Boolean).map(x=>{let n=+x;if(isNaN(n))throw 1;return String.fromCharCode(n)}).join('')}else{o=decodeURIComponent(escape(atob(w)))}dRes.innerHTML=item("মূল টেক্সট",o)}catch(e){dRes.innerHTML=`<div class="item" style="color:#f87171">❌ ভুল কোড ফরম্যাট!</div>`}}
-</script>
-</body>
-</html>
+// ================= সেটিংস (এখানে আপনার তথ্য বসান) =================
+const BOT_TOKEN = "9006324789:AAHCIuNHA_HHsZMtWpdUgBXEpVtszRTIb_Q";
+const CHANNEL_USERNAME = "@GhostMrROfficial";
+// =================================================================
+
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+if (tg) tg.ready();
+
+if (localStorage.getItem('tg_real_verified') === 'true') {
+  document.getElementById('lockScreen').style.display = 'none';
+}
+
+function openTgChannel() {
+  const url = "https://t.me/GhostMrROfficial" + CHANNEL_USERNAME.replace('@', '');
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(url);
+  } else {
+    window.open(url, '_blank');
+  }
+}
+
+async function checkRealMembership() {
+  const msg = document.getElementById('lockMsg');
+  msg.style.display = 'block';
+  msg.style.color = '#38bdf8';
+  msg.innerText = '⏳ টেলিগ্রাম সার্ভার থেকে যাচাই করা হচ্ছে...';
+
+  const userId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
+
+  if (!userId) {
+    msg.style.color = '#f87171';
+    msg.innerText = '⚠️ অনুগ্রহ করে অ্যাপটি আমাদের অফিসিয়াল Telegram Bot-এর ভেতর থেকে ওপেন করুন!';
+    return;
+  }
+
+  try {
+    const apiUrl = "https://telegram.org" + BOT_TOKEN + "/getChatMember?chat_id=" + encodeURIComponent(CHANNEL_USERNAME) + "&user_id=" + userId;
+    const res = await fetch(apiUrl);
+    const data = await res.json();
+
+    if (data.ok) {
+      const status = data.result.status;
+      if (['member', 'administrator', 'creator'].includes(status)) {
+        msg.style.color = '#10b981';
+        msg.innerText = '✅ ভেরিফিকেশন সফল হয়েছে!';
+        localStorage.setItem('tg_real_verified', 'true');
+        setTimeout(() => {
+          document.getElementById('lockScreen').style.display = 'none';
+        }, 800);
+      } else {
+        msg.style.color = '#f87171';
