@@ -4,14 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smart Converter Pro</title>
-<script src="https://telegram.org"></script>
+<script>
+document.write('<scr' + 'ipt src="https://telegram.' + 'org/js/telegram-web-app.js"></scr' + 'ipt>');
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
 body{background:linear-gradient(135deg,#090d16,#171c36);color:#fff;min-height:100vh;padding:15px}
 .box{max-width:480px;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);padding:12px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.1);margin-bottom:14px}
 .top h3{font-size:18px;color:#38bdf8}
-.btn-c{background:#0284c7;color:#fff;padding:7px 13px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:700}
+.btn-c{background:#0284c7;color:#fff;padding:7px 13px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:700;cursor:pointer;border:none}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(0,0,0,.3);padding:5px;border-radius:12px;margin-bottom:14px}
 .tab{padding:10px 4px;border:none;background:0 0;color:#94a3b8;font-weight:700;font-size:13px;border-radius:9px;cursor:pointer;transition:.2s}
 .tab.active{background:#0284c7;color:#fff;box-shadow:0 4px 12px rgba(2,132,199,.4)}
@@ -33,9 +35,9 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
 .cp{background:#1e293b;border:1px solid #334155;color:#fff;padding:5px 9px;border-radius:7px;font-size:12px;cursor:pointer;white-space:nowrap}
 .ft{margin-top:16px;background:rgba(255,255,255,.05);padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,.1);text-align:center}
 .links{display:flex;gap:8px;margin-bottom:10px}
-.links a{flex:1;padding:10px;border-radius:9px;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+.links button{flex:1;padding:10px;border-radius:9px;color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer}
 .cr{font-size:12.5px;color:#94a3b8;border-top:1px solid rgba(255,255,255,.1);padding-top:9px;line-height:1.7}
-.cr a{color:#38bdf8;text-decoration:none;font-weight:700}
+.cr span{color:#38bdf8;font-weight:700}
 
 #lockScreen{position:fixed;inset:0;background:rgba(6,10,19,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px}
 .lock-box{width:100%;max-width:390px;background:#0b1324;border:1.5px solid #0284c7;border-radius:18px;padding:24px 18px;text-align:center;box-shadow:0 0 30px rgba(2,132,199,.35)}
@@ -54,7 +56,7 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
   <div class="lock-box">
     <h2>🔒 অ্যাক্সেস লক করা আছে</h2>
     <p>অ্যাপটি ব্যবহার করতে হলে প্রথমে আমাদের অফিশিয়াল Telegram Channel-এ জয়েন করুন। জয়েন না করলে অ্যাপটি কাজ করবে না।</p>
-    <a href="https://t.me" target="_blank" class="l-btn l-join" id="joinLink">📢 ১. চ্যানেলে জয়েন করুন</a>
+    <button type="button" class="l-btn l-join" id="joinBtn">📢 ১. চ্যানেলে জয়েন করুন</button>
     <button type="button" class="l-btn l-verify" id="verifyBtn">✅ ২. জয়েন করেছি (Verify)</button>
     <div id="lockMsg"></div>
   </div>
@@ -63,7 +65,7 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
 <div class="box">
   <div class="top">
     <h3>⚡ স্মার্ট কনভার্টার</h3>
-    <a href="https://t.me" target="_blank" class="btn-c">📢 চ্যানেল</a>
+    <button type="button" class="btn-c" onclick="openChannel()">📢 চ্যানেল</button>
   </div>
   <div class="tabs">
     <button type="button" class="tab active" onclick="tab(0)">সংখ্যা রূপান্তর</button>
@@ -137,12 +139,12 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
 
   <div class="ft">
     <div class="links">
-      <a href="https://t.me" target="_blank" style="background:#0284c7">📢 Telegram Channel</a>
-      <a href="https://t.me" target="_blank" style="background:#0d9488">💬 সাহায্যের জন্য Group</a>
+      <button type="button" onclick="openChannel()" style="background:#0284c7">📢 Telegram Channel</button>
+      <button type="button" onclick="openGroup()" style="background:#0d9488">💬 সাহায্যের জন্য Group</button>
     </div>
     <div class="cr">
       কাদের পক্ষ থেকে: <b style="color:#fff">Ghost Official</b><br>
-      ডেভেলপার: <a href="https://t.me" target="_blank">RAFSAN</a>
+      ডেভেলপার: <span>RAFSAN</span>
     </div>
   </div>
 </div>
@@ -153,23 +155,44 @@ const BOT_TOKEN = "YOUR_BOT_TOKEN_HERE";
 const CHANNEL_USERNAME = "@GhostMrROfficial";
 // ==========================================
 
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if (tg) {
-  tg.ready();
-  tg.expand();
+function getTg() {
+  return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 }
+
+window.addEventListener('load', function() {
+  const tg = getTg();
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+});
 
 if (localStorage.getItem('tg_real_verified') === 'true') {
   document.getElementById('lockScreen').style.display = 'none';
 }
 
-document.getElementById('joinLink').addEventListener('click', function(e) {
-  const url = "https://t.me" + CHANNEL_USERNAME.replace('@', '').trim();
+function openChannel() {
+  const tg = getTg();
+  const cleanUser = CHANNEL_USERNAME.replace('@', '').trim();
+  const link = "https://" + "t.me/" + cleanUser;
   if (tg && tg.openTelegramLink) {
-    e.preventDefault();
-    tg.openTelegramLink(url);
+    tg.openTelegramLink(link);
+  } else {
+    window.open(link, '_blank');
   }
-});
+}
+
+function openGroup() {
+  const tg = getTg();
+  const link = "https://" + "t.me/+N1GCiNVViyg1ZDc9";
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(link);
+  } else {
+    window.open(link, '_blank');
+  }
+}
+
+document.getElementById('joinBtn').addEventListener('click', openChannel);
 
 document.getElementById('verifyBtn').addEventListener('click', async function() {
   const msg = document.getElementById('lockMsg');
@@ -183,6 +206,7 @@ document.getElementById('verifyBtn').addEventListener('click', async function() 
     return;
   }
 
+  const tg = getTg();
   let userId = null;
   if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
     userId = tg.initDataUnsafe.user.id;
@@ -190,17 +214,8 @@ document.getElementById('verifyBtn').addEventListener('click', async function() 
 
   if (!userId) {
     msg.style.color = '#f87171';
-    msg.innerText = '⚠️ ইউজার আইডি পাওয়া যায়নি! অনুগ্রহ করে বটের মেনু বাটন থেকে অ্যাপটি ওপেন করুন।';
+    msg.innerText = '⚠️ ইউজার আইডি পাওয়া যায়নি! অনুগ্রহ করে বটের Open Converter বাটন থেকে অ্যাপটি ওপেন করুন।';
     return;
   }
 
   try {
-    const host = ["api", "telegram", "org"].join(".");
-    const apiUrl = "https://" + host + "/bot" + BOT_TOKEN.trim() + "/getChatMember?chat_id=" + encodeURIComponent(CHANNEL_USERNAME.trim()) + "&user_id=" + userId;
-    const res = await fetch(apiUrl);
-    const data = await res.json();
-
-    if (data.ok) {
-      const st = data.result.status;
-      if (st === 'member' || st === 'administrator' || st === 'creator') {
-        msg.style.color = '#10b981';
