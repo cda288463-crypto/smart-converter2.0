@@ -37,7 +37,6 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
 .cr{font-size:12.5px;color:#94a3b8;border-top:1px solid rgba(255,255,255,.1);padding-top:9px;line-height:1.7}
 .cr a{color:#38bdf8;text-decoration:none;font-weight:700}
 
-/* Lock Overlay CSS */
 #lockScreen{position:fixed;inset:0;background:rgba(6,10,19,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px}
 .lock-box{width:100%;max-width:390px;background:#0b1324;border:1.5px solid #0284c7;border-radius:18px;padding:24px 18px;text-align:center;box-shadow:0 0 30px rgba(2,132,199,.35)}
 .lock-box h2{font-size:19px;color:#fff;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -46,7 +45,7 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
 .l-join{background:#0284c7;color:#fff;margin-bottom:12px;box-shadow:0 4px 14px rgba(2,132,199,.4)}
 .l-verify{background:#10b981;color:#fff;box-shadow:0 4px 14px rgba(16,185,129,.35)}
 .l-btn:active{transform:scale(.97)}
-#lockMsg{margin-top:12px;font-size:13px;color:#f87171;display:none;line-height:1.5}
+#lockMsg{margin-top:14px;font-size:13px;color:#f87171;display:none;line-height:1.5}
 </style>
 </head>
 <body>
@@ -55,8 +54,8 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
   <div class="lock-box">
     <h2>🔒 অ্যাক্সেস লক করা আছে</h2>
     <p>অ্যাপটি ব্যবহার করতে হলে প্রথমে আমাদের অফিশিয়াল Telegram Channel-এ জয়েন করুন। জয়েন না করলে অ্যাপটি কাজ করবে না।</p>
-    <button type="button" class="l-btn l-join" onclick="openTgChannel()">📢 ১. চ্যানেলে জয়েন করুন</button>
-    <button type="button" class="l-btn l-verify" onclick="checkRealMembership()">✅ ২. জয়েন করেছি (Verify)</button>
+    <a href="https://t.me" target="_blank" class="l-btn l-join" id="joinLink">📢 ১. চ্যানেলে জয়েন করুন</a>
+    <button type="button" class="l-btn l-verify" id="verifyBtn">✅ ২. জয়েন করেছি (Verify)</button>
     <div id="lockMsg"></div>
   </div>
 </div>
@@ -64,7 +63,7 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
 <div class="box">
   <div class="top">
     <h3>⚡ স্মার্ট কনভার্টার</h3>
-    <a href="https://t.me/GhostMrROfficial" target="_blank" class="btn-c">📢 চ্যানেল</a>
+    <a href="https://t.me" target="_blank" class="btn-c">📢 চ্যানেল</a>
   </div>
   <div class="tabs">
     <button type="button" class="tab active" onclick="tab(0)">সংখ্যা রূপান্তর</button>
@@ -138,65 +137,70 @@ input:focus,select:focus,textarea:focus{border-color:#38bdf8}
 
   <div class="ft">
     <div class="links">
-      <a href="https://t.me/GhostMrROfficial="_blank" style="background:#0284c7">📢 Telegram Channel</a>
-      <a href="https://t.me/+N1GCiNVViyg1ZDc9" target="_blank" style="background:#0d9488">💬 সাহায্যের জন্য Group</a>
+      <a href="https://t.me" target="_blank" style="background:#0284c7">📢 Telegram Channel</a>
+      <a href="https://t.me" target="_blank" style="background:#0d9488">💬 সাহায্যের জন্য Group</a>
     </div>
     <div class="cr">
-      Presented by: <b style="color:#fff">Ghost Official</b><br>
-      Developed by: <a href="https://t.me" target="_blank">Ghost R</a>
+      কাদের পক্ষ থেকে: <b style="color:#fff">Ghost Official</b><br>
+      ডেভেলপার: <a href="https://t.me" target="_blank">RAFSAN</a>
     </div>
   </div>
 </div>
 
 <script>
-// ================= সেটিংস (এখানে আপনার তথ্য বসান) =================
-const BOT_TOKEN = "9006324789:AAHCIuNHA_HHsZMtWpdUgBXEpVtszRTIb_Q";
+// ================= সেটিংস =================
+const BOT_TOKEN = "YOUR_BOT_TOKEN_HERE";
 const CHANNEL_USERNAME = "@GhostMrROfficial";
-// =================================================================
+// ==========================================
 
-const tg = window.Telegram ? window.Telegram.WebApp : null;
-if (tg) tg.ready();
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
 
 if (localStorage.getItem('tg_real_verified') === 'true') {
   document.getElementById('lockScreen').style.display = 'none';
 }
 
-function openTgChannel() {
-  const url = "https://t.me/GhostMrROfficial" + CHANNEL_USERNAME.replace('@', '');
+document.getElementById('joinLink').addEventListener('click', function(e) {
+  const url = "https://t.me" + CHANNEL_USERNAME.replace('@', '').trim();
   if (tg && tg.openTelegramLink) {
+    e.preventDefault();
     tg.openTelegramLink(url);
-  } else {
-    window.open(url, '_blank');
   }
-}
+});
 
-async function checkRealMembership() {
+document.getElementById('verifyBtn').addEventListener('click', async function() {
   const msg = document.getElementById('lockMsg');
   msg.style.display = 'block';
   msg.style.color = '#38bdf8';
-  msg.innerText = '⏳ টেলিগ্রাম সার্ভার থেকে যাচাই করা হচ্ছে...';
+  msg.innerText = '⏳ যাচাই করা হচ্ছে...';
 
-  const userId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
+  if (BOT_TOKEN === "9006324789:AAHCIuNHA_HHsZMtWpdUgBXEpVtszRTIb_Q" || BOT_TOKEN.indexOf(':') === -1) {
+    msg.style.color = '#f87171';
+    msg.innerText = '⚠️ কোডের ভেতরে সঠিক BOT_TOKEN বসানো হয়নি!';
+    return;
+  }
+
+  let userId = null;
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    userId = tg.initDataUnsafe.user.id;
+  }
 
   if (!userId) {
     msg.style.color = '#f87171';
-    msg.innerText = '⚠️ অনুগ্রহ করে অ্যাপটি আমাদের অফিসিয়াল Telegram Bot-এর ভেতর থেকে ওপেন করুন!';
+    msg.innerText = '⚠️ ইউজার আইডি পাওয়া যায়নি! অনুগ্রহ করে বটের মেনু বাটন থেকে অ্যাপটি ওপেন করুন।';
     return;
   }
 
   try {
-    const apiUrl = "https://telegram.org" + BOT_TOKEN + "/getChatMember?chat_id=" + encodeURIComponent(CHANNEL_USERNAME) + "&user_id=" + userId;
+    const host = ["api", "telegram", "org"].join(".");
+    const apiUrl = "https://" + host + "/bot" + BOT_TOKEN.trim() + "/getChatMember?chat_id=" + encodeURIComponent(CHANNEL_USERNAME.trim()) + "&user_id=" + userId;
     const res = await fetch(apiUrl);
     const data = await res.json();
 
     if (data.ok) {
-      const status = data.result.status;
-      if (['member', 'administrator', 'creator'].includes(status)) {
+      const st = data.result.status;
+      if (st === 'member' || st === 'administrator' || st === 'creator') {
         msg.style.color = '#10b981';
-        msg.innerText = '✅ ভেরিফিকেশন সফল হয়েছে!';
-        localStorage.setItem('tg_real_verified', 'true');
-        setTimeout(() => {
-          document.getElementById('lockScreen').style.display = 'none';
-        }, 800);
-      } else {
-        msg.style.color = '#f87171';
