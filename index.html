@@ -1,0 +1,118 @@
+ <!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Converter Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:linear-gradient(135deg,#090d16,#171c36);color:#fff;min-height:100vh;padding:15px}
+.box{max-width:480px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);padding:12px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.1);margin-bottom:14px}
+.top h3{font-size:18px;color:#38bdf8}
+.btn-c{background:#0284c7;color:#fff;padding:7px 13px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(0,0,0,.3);padding:5px;border-radius:12px;margin-bottom:14px}
+.tab{padding:10px 4px;border:none;background:0 0;color:#94a3b8;font-weight:700;font-size:13px;border-radius:9px;cursor:pointer;transition:.2s}
+.tab.active{background:#0284c7;color:#fff;box-shadow:0 4px 12px rgba(2,132,199,.4)}
+.card{display:none;background:rgba(255,255,255,.05);padding:16px;border-radius:15px;border:1px solid rgba(255,255,255,.1);animation:fade .3s}
+.card.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px;margin-bottom:13px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0f172a;color:#fff;font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#38bdf8}
+.go{width:100%;padding:12px;background:linear-gradient(90deg,#059669,#10b981);border:none;border-radius:11px;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.go:active{transform:scale(.98)}
+.sw{display:flex;gap:8px;margin-bottom:12px}
+.sw button{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:#0f172a;color:#94a3b8;font-weight:700;cursor:pointer}
+.sw button.active{background:rgba(56,189,248,.2);border-color:#38bdf8;color:#38bdf8}
+.res{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.item{background:#0f172a;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.txt{word-break:break-all;font-size:13.5px}
+.txt b{color:#38bdf8;display:block;font-size:11.5px}
+.cp{background:#1e293b;border:1px solid #334155;color:#fff;padding:5px 9px;border-radius:7px;font-size:12px;cursor:pointer}
+.ft{margin-top:16px;background:rgba(255,255,255,.05);padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,.1);text-align:center}
+.links{display:flex;gap:8px;margin-bottom:10px}
+.links a{flex:1;padding:10px;border-radius:9px;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+.cr{font-size:12.5px;color:#94a3b8;border-top:1px solid rgba(255,255,255,.1);padding-top:9px;line-height:1.7}
+.cr a{color:#38bdf8;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="top">
+    <h3>⚡ স্মার্ট কনভার্টার</h3>
+    <a href="https://t.me/GhostMrROfficial" target="_blank" class="btn-c">📢 চ্যানেল</a>
+  </div>
+  <div class="tabs">
+    <button type="button" class="tab active" onclick="tab(0)">সংখ্যা রূপান্তর</button>
+    <button type="button" class="tab" onclick="tab(1)">ক্যালকুলেটর</button>
+    <button type="button" class="tab" onclick="tab(2)">টেক্সট ⇄ কোড</button>
+  </div>
+
+  <div class="card active">
+    <label>সংখ্যা লিখুন (যেমন: 101.11 বা 25.5):</label>
+    <input type="text" id="cIn" placeholder="সংখ্যা লিখুন...">
+    <label>কোন পদ্ধতিতে আছে?</label>
+    <select id="cBase"><option value="2">Binary (2)</option><option value="10" selected>Decimal (10)</option><option value="8">Octal (8)</option><option value="16">Hex (16)</option></select>
+    <button type="button" class="go" onclick="conv()">রূপান্তর করুন</button>
+    <div class="res" id="cRes"></div>
+  </div>
+
+  <div class="card">
+    <label>প্রথম সংখ্যা:</label><input type="text" id="n1" placeholder="যেমন: 1010.1">
+    <label>দ্বিতীয় সংখ্যা:</label><input type="text" id="n2" placeholder="যেমন: 110.1">
+    <label>পদ্ধতি ও কাজ:</label>
+    <div style="display:flex;gap:8px">
+      <select id="mBase"><option value="2">Binary</option><option value="10">Decimal</option><option value="8">Octal</option><option value="16">Hex</option></select>
+      <select id="mOp"><option value="+">যোগ (+)</option><option value="-">বিয়োগ (-)</option><option value="*">গুণ (×)</option><option value="/">ভাগ (÷)</option></select>
+    </div>
+    <button type="button" class="go" onclick="calc()">হিসাব করুন</button>
+    <div class="res" id="mRes"></div>
+  </div>
+
+  <div class="card">
+    <div class="sw">
+      <button type="button" id="m1" class="active" onclick="sw(1)">টেক্সট ➔ কোড</button>
+      <button type="button" id="m2" onclick="sw(2)">কোড ➔ টেক্সট</button>
+    </div>
+    <div id="box1">
+      <label>বাংলা বা ইংরেজি টেক্সট লিখুন:</label>
+      <textarea id="tIn" rows="3" placeholder="এখানে লিখুন..."></textarea>
+      <button type="button" class="go" onclick="enc()">কোডে রূপান্তর করুন</button>
+      <div class="res" id="tRes"></div>
+    </div>
+    <div id="box2" style="display:none">
+      <label>কোডের ধরন:</label>
+      <select id="dType"><option value="bin">Binary</option><option value="hex">Hex</option><option value="asc">ASCII / Unicode</option><option value="b64">Base64</option></select>
+      <label>কোড পেস্ট করুন:</label>
+      <textarea id="dIn" rows="3" placeholder="কোড লিখুন..."></textarea>
+      <button type="button" class="go" onclick="dec()">টেক্সটে রূপান্তর করুন</button>
+      <div class="res" id="dRes"></div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <div class="links">
+      <a href="https://t.me/GhostMrROfficial" target="_blank" style="background:#0284c7">📢 Telegram Channel</a>
+      <a href="https://t.me/+N1GCiNVViyg1ZDc9" target="_blank" style="background:#0d9488">💬 সাহায্যের জন্য Group</a>
+    </div>
+    <div class="cr">
+      Presented by: <b style="color:#fff">Ghost Official</b><br>
+       Developed by: <a href="https://t.me" target="_blank">Ghost R</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function tab(n){document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===n));document.querySelectorAll('.card').forEach((e,i)=>e.classList.toggle('active',i===n))}
+function sw(m){document.getElementById('m1').classList.toggle('active',m===1);document.getElementById('m2').classList.toggle('active',m===2);document.getElementById('box1').style.display=m===1?'block':'none';document.getElementById('box2').style.display=m===2?'block':'none'}
+function cp(b,t){navigator.clipboard.writeText(t);b.innerText='✅ Copied';setTimeout(()=>b.innerText='📋 Copy',1500)}
+function item(l,v){let s=String(v).replace(/'/g,"\\'");return `<div class="item"><div class="txt"><b>${l}</b>${v}</div><button type="button" class="cp" onclick="cp(this,'${s}')">📋 Copy</button></div>`}
+function pFrac(s,b){s=s.trim().toUpperCase();let r={2:/^-?[01]+(\.[01]+)?$/,8:/^-?[0-7]+(\.[0-7]+)?$/,10:/^-?[0-9]+(\.[0-9]+)?$/,16:/^-?[0-9A-F]+(\.[0-9A-F]+)?$/};if(!s||!r[b].test(s))return NaN;let neg=s.startsWith('-');if(neg)s=s.slice(1);let p=s.split('.'),iv=parseInt(p[0]||'0',b),fv=0;if(p[1])for(let i=0;i<p[1].length;i++)fv+=parseInt(p[1][i],b)/Math.pow(b,i+1);return(neg?-1:1)*(iv+fv)}
+function fFrac(n,b){if(isNaN(n))return"ভুল ইনপুট!";let neg=n<0?"-":"";n=Math.abs(n);let ip=Math.floor(n).toString(b).toUpperCase(),f=n-Math.floor(n);if(f===0)return neg+ip;let fp="";for(let i=0;i<8&&f>0;i++){f*=b;let d=Math.floor(f);fp+=d.toString(b).toUpperCase();f-=d}return neg+ip+"."+fp}
+function conv(){let b=+cBase.value,d=pFrac(cIn.value,b);cRes.innerHTML=isNaN(d)?`<div class="item" style="color:#f87171">❌ সঠিক সংখ্যা লিখুন!</div>`:item("Binary",fFrac(d,2))+item("Decimal",fFrac(d,10))+item("Octal",fFrac(d,8))+item("Hex",fFrac(d,16))}
+function calc(){let b=+mBase.value,a=pFrac(n1.value,b),c=pFrac(n2.value,b),o=mOp.value;if(isNaN(a)||isNaN(c)){mRes.innerHTML=`<div class="item" style="color:#f87171">❌ সঠিক সংখ্যা লিখুন!</div>`;return}if(o==='/'&&c===0){mRes.innerHTML=`<div class="item" style="color:#f87171">❌ 0 দিয়ে ভাগ অসম্ভব!</div>`;return}let r=o==='+'?a+c:o==='-'?a-c:o==='*'?a*c:a/c;mRes.innerHTML=item("ফলাফল",fFrac(r,b))+item("Decimal মান",fFrac(r,10))}
+function enc(){let t=tIn.value;if(!t)return;let by=new TextEncoder().encode(t);tRes.innerHTML=item("Binary",Array.from(by).map(x=>x.toString(2).padStart(8,'0')).join(' '))+item("Hex",Array.from(by).map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' '))+item("ASCII/Unicode",Array.from(t).map(x=>x.charCodeAt(0)).join(' '))+item("Base64",btoa(unescape(encodeURIComponent(t))))}
+function dec(){let tp=dType.value,w=dIn.value.trim();if(!w)return;try{let o="";if(tp==='bin'){let c=w.replace(/\s+/g,'');if(!/^[01]+$/.test(c)||c.length%8)throw 1;o=new TextDecoder().decode(new Uint8Array(c.match(/.{1,8}/g).map(x=>parseInt(x,2))))}else if(tp==='hex'){let c=w.replace(/\s+/g,'');if(!/^[0-9a-fA-F]+$/.test(c)||c.length%2)throw 1;o=new TextDecoder().decode(new Uint8Array(c.match(/.{1,2}/g).map(x=>parseInt(x,16))))}else if(tp==='asc'){o=w.split(/[\s,]+/).filter(Boolean).map(x=>{let n=+x;if(isNaN(n))throw 1;return String.fromCharCode(n)}).join('')}else{o=decodeURIComponent(escape(atob(w)))}dRes.innerHTML=item("মূল টেক্সট",o)}catch(e){dRes.innerHTML=`<div class="item" style="color:#f87171">❌ ভুল কোড ফরম্যাট!</div>`}}
+</script>
+</body>
+</html>
